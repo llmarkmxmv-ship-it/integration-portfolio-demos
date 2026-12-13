@@ -1,0 +1,25 @@
+{
+  "documents": [
+    {
+      "id": "d1",
+      "type": "application/pdf",
+      "extracted": {
+        "firstName": "Alex",
+        "email": "ALEX@example.com",
+        "source": "applicant"
+      }
+    },
+    {
+      "id": "d2",
+      "type": "image/jpeg"
+    },
+    {
+      "id": "d3",
+      "type": "application/pdf",
+      "extracted": {
+        "email": "referee@example.com",
+        "source": "referee"
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "name": "Provider-agnostic ATS MCP gateway — offline demo",
+  "nodes": [
+    {
+      "id": "ae674586-d509-4441-b290-00d45c1e8144",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3248181c-94fd-42ec-ae9a-63d042be97ee",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"request\": {\"entity\": \"Candidate\", \"operation\": \"search\", \"term\": \"Alex\", \"fields\": [\"id\", \"firstName\"]}, \"records\": [{\"entity\": \"Candidate\", \"id\": 1, \"firstName\": \"Alex\", \"status\": \"active\", \"isDeleted\": false}, {\"entity\": \"Candidate\", \"id\": 2, \"firstName\": \"Alex\", \"isDeleted\": true}]}}];"
+      }
+    },
+    {
+      "id": "c51f346a-3d2a-4151-a01e-8daee1da31ef",
+      "name": "Dry-run business logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function run(input) {\n const allowed={Candidate:['id','firstName','status'],JobOrder:['id','title','status']};\n const q=input.request; const fields=q.fields??allowed[q.entity];\n if(!['search','get'].includes(q.operation)||!Object.hasOwn(allowed,q.entity)||!Array.isArray(fields)||fields.some(f=>!allowed[q.entity].includes(f))) return {status:403,error:'operation, entity or field not allowed'};\n const count=Math.max(1,Math.min(20,Number.isInteger(q.count)?q.count:5));\n const rows=(input.records??[]).filter(r=>r.entity===q.entity&&!r.isDeleted).filter(r=>q.operation==='get'?String(r.id)===String(q.id):String(r.firstName??r.title??'').toLowerCase().includes(String(q.term??'').toLowerCase()));\n return {status:200,data:rows.slice(0,count).map(r=>Object.fromEntries(fields.map(f=>[f,r[f]??null])))};\n}\nreturn [{json: run($input.first().json)}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Dry-run business logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "action": "proposed_upsert",
+  "properties": {
+    "email": "alex@example.com",
+    "firstname": "Alex"
+  },
+  "writes": 0
+}

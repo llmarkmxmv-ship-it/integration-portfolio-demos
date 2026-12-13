@@ -1,0 +1,15 @@
+{
+  "chunks": [
+    {
+      "id": "[\"doc1\",\"1\",0]",
+      "text": "A synthetic API guide. Use a token for authenticated reads.",
+      "dimensions": 512
+    },
+    {
+      "id": "[\"doc1\",\"2\",0]",
+      "text": "Updated synthetic API guide.",
+      "dimensions": 512
+    }
+  ],
+  "writes": 0
+}

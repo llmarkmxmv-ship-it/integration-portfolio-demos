@@ -1,0 +1,14 @@
+{
+  "previous": {
+    "state": "existing"
+  },
+  "refresh": {
+    "status": 200,
+    "access_token": "SYNTHETIC_ACCESS",
+    "refresh_token": "SYNTHETIC_REFRESH"
+  },
+  "login": {
+    "status": 200,
+    "session_token": "SYNTHETIC_SESSION"
+  }
+}

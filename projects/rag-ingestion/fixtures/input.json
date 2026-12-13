@@ -1,0 +1,19 @@
+{
+  "documents": [
+    {
+      "id": "doc1",
+      "revision": "1",
+      "text": "A synthetic API guide. Use a token for authenticated reads."
+    },
+    {
+      "id": "doc1",
+      "revision": "1",
+      "text": "Duplicate copy."
+    },
+    {
+      "id": "doc1",
+      "revision": "2",
+      "text": "Updated synthetic API guide."
+    }
+  ]
+}

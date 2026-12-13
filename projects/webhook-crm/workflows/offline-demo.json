@@ -1,0 +1,71 @@
+{
+  "name": "Webhook-to-CRM contact prototype — offline demo",
+  "nodes": [
+    {
+      "id": "acfa66d4-18fd-483c-b741-b1ddc748d7bf",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a2f448bd-6ae1-44f7-bf9d-32a129f3baa5",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"body\": {\"email\": \" ALEX@example.com \", \"firstName\": \" Alex \"}}}];"
+      }
+    },
+    {
+      "id": "00f57652-d9e0-4a1e-a1a4-e86ed829136a",
+      "name": "Dry-run business logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function run(input) {\n const email=String(input.body?.email??'').trim().toLowerCase();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return {status:400,error:'valid email required'};\n return {status:200,action:'proposed_upsert',properties:{email,firstname:String(input.body.firstName??'').trim()},writes:0};\n}\nreturn [{json: run($input.first().json)}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Dry-run business logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

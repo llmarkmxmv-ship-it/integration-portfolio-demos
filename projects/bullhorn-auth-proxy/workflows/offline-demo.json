@@ -1,0 +1,71 @@
+{
+  "name": "ATS REST authentication proxy — offline demo",
+  "nodes": [
+    {
+      "id": "fee58dcb-fb65-4e64-a75a-d4941a34d2c2",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "74aa47a4-4f5b-409a-bc24-7d430e6f7336",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"previous\": {\"state\": \"existing\"}, \"refresh\": {\"status\": 200, \"access_token\": \"SYNTHETIC_ACCESS\", \"refresh_token\": \"SYNTHETIC_REFRESH\"}, \"login\": {\"status\": 200, \"session_token\": \"SYNTHETIC_SESSION\"}}}];"
+      }
+    },
+    {
+      "id": "c498b4cd-2e95-4c4c-a769-d2d10fee71f7",
+      "name": "Dry-run business logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function run(input) {\n const old=input.previous; const r=input.refresh; const s=input.login;\n if(!r||r.status!==200||typeof r.access_token!=='string'||!r.access_token||typeof r.refresh_token!=='string'||!r.refresh_token) return {state:'refresh_failed',persist:false,priorRetained:true};\n if(!s||s.status!==200||typeof s.session_token!=='string'||!s.session_token) return {state:'session_failed',persist:true,refreshPersisted:true};\n return {state:'ready',persist:true,refreshPersisted:true};\n}\nreturn [{json: run($input.first().json)}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Dry-run business logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

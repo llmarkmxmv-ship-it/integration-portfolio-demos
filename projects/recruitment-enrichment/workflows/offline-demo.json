@@ -1,0 +1,71 @@
+{
+  "name": "AI-assisted recruitment enrichment — offline demo",
+  "nodes": [
+    {
+      "id": "8b8b510c-2e5e-4ba2-96d7-d360a0f3d4fc",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "48af3b80-67bb-46ab-a68f-d2ffff0b5981",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"records\": [{\"id\": \"c1\", \"modelOutput\": {\"company\": \"Example Co\", \"role\": \"Engineer\", \"source\": \"https://example.com/profile\"}}, {\"id\": \"c2\", \"modelOutput\": {\"company\": \"Example Co\"}}]}}];"
+      }
+    },
+    {
+      "id": "200fa168-adfd-4476-a6bc-f416717771db",
+      "name": "Dry-run business logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function run(input) {\n const review=[],rejected=[];for(const r of input.records){\n  const a=r.modelOutput; if(!a||typeof a.company!=='string'||typeof a.role!=='string'||typeof a.source!=='string'||!a.source.startsWith('https://example.com/')){rejected.push({id:r.id,reason:'invalid structured result or unapproved source'});continue;}\n  review.push({id:r.id,company:a.company,role:a.role,source:a.source,status:'awaiting_review'});\n }return {review,rejected,writes:0};\n}\nreturn [{json: run($input.first().json)}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Dry-run business logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

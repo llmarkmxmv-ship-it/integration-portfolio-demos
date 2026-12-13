@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.n8n/
+reference-topologies/
+*.log
+.DS_Store
+PROJECT_INDEX.md

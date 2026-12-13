@@ -1,0 +1,19 @@
+{
+  "actions": [
+    {
+      "id": "r1",
+      "action": "match",
+      "contact": "p1"
+    },
+    {
+      "id": "r2",
+      "action": "review"
+    },
+    {
+      "id": "r3",
+      "action": "create_proposal",
+      "email": "sam@example.com"
+    }
+  ],
+  "writes": 0
+}

@@ -1,0 +1,25 @@
+{
+  "subscriptions": {
+    "s1": {
+      "created": 2,
+      "status": "active",
+      "mrr": {
+        "EUR": 15
+      }
+    }
+  },
+  "payments": [
+    {
+      "id": "e2",
+      "amount": 120,
+      "currency": "EUR"
+    }
+  ],
+  "warnings": [
+    {
+      "id": "e3",
+      "reason": "out_of_order_or_tie"
+    }
+  ],
+  "uniqueEvents": 3
+}

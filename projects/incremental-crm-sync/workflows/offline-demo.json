@@ -1,0 +1,71 @@
+{
+  "name": "Incremental survey-to-CRM synchronization — offline demo",
+  "nodes": [
+    {
+      "id": "a5e06176-bfc7-4083-919e-8e7e6c588b1f",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a46f6b4d-7ec4-4a77-bd51-f3ede2eedf81",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"cursor\": \"2026-01-01T00:00:00Z\", \"accepted\": true, \"responses\": [{\"id\": \"r1\", \"email\": \"alex@example.com\", \"modified\": \"2026-01-02T00:00:00Z\", \"status\": \"complete\", \"birthYear\": \"28/05/1988\", \"segment\": \"A\"}, {\"id\": \"r2\", \"email\": \"ALEX@example.com\", \"modified\": \"2026-01-03T00:00:00Z\", \"status\": \"partial\", \"birthYear\": \"1988\"}]}}];"
+      }
+    },
+    {
+      "id": "e82d9f97-ec89-41dc-8bdd-6c5026abe8d8",
+      "name": "Dry-run business logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function run(input) {\n const byEmail=new Map(),errors=[]; let candidate=input.cursor??null;\n const sorted=[...input.responses].sort((a,b)=>a.modified.localeCompare(b.modified)||a.id.localeCompare(b.id));\n for(const r of sorted){\n  if(!r.email||!r.email.includes('@')){errors.push({id:r.id,reason:'missing email'});continue;}\n  const email=r.email.trim().toLowerCase();const old=byEmail.get(email)??{};\n  const match=String(r.birthYear??'').match(/\\b(?:19|20)\\d{2}\\b/); const year=match?Number(match[0]):undefined;\n  if(r.birthYear&&!match)errors.push({id:r.id,reason:'invalid year'});\n  byEmail.set(email,{...old,email,status:old.status==='complete'||r.status==='complete'?'complete':'partial',...(year!==undefined?{birthYear:year}:{}),...(r.segment?{segment:r.segment}:{})});\n  if(!candidate||r.modified>candidate)candidate=r.modified;\n }\n return {records:[...byEmail.values()],errors,checkpoint:input.accepted===true&&errors.length===0?candidate:input.cursor??null,checkpointCandidate:candidate};\n}\nreturn [{json: run($input.first().json)}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Dry-run business logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

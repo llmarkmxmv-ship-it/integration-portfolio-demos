@@ -1,0 +1,26 @@
+{
+  "request": {
+    "entity": "Candidate",
+    "operation": "search",
+    "term": "Alex",
+    "fields": [
+      "id",
+      "firstName"
+    ]
+  },
+  "records": [
+    {
+      "entity": "Candidate",
+      "id": 1,
+      "firstName": "Alex",
+      "status": "active",
+      "isDeleted": false
+    },
+    {
+      "entity": "Candidate",
+      "id": 2,
+      "firstName": "Alex",
+      "isDeleted": true
+    }
+  ]
+}

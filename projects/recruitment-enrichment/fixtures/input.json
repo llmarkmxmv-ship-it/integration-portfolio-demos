@@ -1,0 +1,18 @@
+{
+  "records": [
+    {
+      "id": "c1",
+      "modelOutput": {
+        "company": "Example Co",
+        "role": "Engineer",
+        "source": "https://example.com/profile"
+      }
+    },
+    {
+      "id": "c2",
+      "modelOutput": {
+        "company": "Example Co"
+      }
+    }
+  ]
+}

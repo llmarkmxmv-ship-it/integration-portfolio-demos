@@ -1,0 +1,71 @@
+{
+  "name": "CRM contact reconciliation and CSV import — offline demo",
+  "nodes": [
+    {
+      "id": "a4f62b4e-816f-4818-9d90-31e31a89a32d",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b1012046-fd65-4c45-828c-d7e1f80da168",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"contacts\": [{\"id\": \"p1\", \"name\": \"Alex Example\", \"email\": \"alex@example.com\"}, {\"id\": \"p2\", \"name\": \"Alex Example\", \"email\": \"other@example.com\"}], \"rows\": [{\"id\": \"r1\", \"name\": \"Alex Example\", \"email\": \"alex@example.com\"}, {\"id\": \"r2\", \"name\": \"Alex Example\", \"email\": \"new@example.com\"}, {\"id\": \"r3\", \"name\": \"Sam Example\", \"email\": \"sam@example.com\"}]}}];"
+      }
+    },
+    {
+      "id": "3e7da3ae-cb9e-4f51-bae8-3c0c94cfd1d3",
+      "name": "Dry-run business logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function run(input) {\n const actions=[]; for(const r of input.rows){const email=String(r.email??'').trim().toLowerCase();if(!email.includes('@')){actions.push({id:r.id,action:'reject'});continue;}\n const exact=input.contacts.filter(c=>[c.email,...(c.secondary??[])].some(e=>String(e).toLowerCase()===email));\n const names=input.contacts.filter(c=>c.name.toLowerCase()===String(r.name).toLowerCase());\n if(exact.length===1)actions.push({id:r.id,action:'match',contact:exact[0].id});else if(exact.length>1||names.length>0)actions.push({id:r.id,action:'review'});else actions.push({id:r.id,action:'create_proposal',email});\n }return {actions,writes:0};\n}\nreturn [{json: run($input.first().json)}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Dry-run business logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

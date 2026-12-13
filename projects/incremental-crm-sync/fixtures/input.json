@@ -1,0 +1,21 @@
+{
+  "cursor": "2026-01-01T00:00:00Z",
+  "accepted": true,
+  "responses": [
+    {
+      "id": "r1",
+      "email": "alex@example.com",
+      "modified": "2026-01-02T00:00:00Z",
+      "status": "complete",
+      "birthYear": "28/05/1988",
+      "segment": "A"
+    },
+    {
+      "id": "r2",
+      "email": "ALEX@example.com",
+      "modified": "2026-01-03T00:00:00Z",
+      "status": "partial",
+      "birthYear": "1988"
+    }
+  ]
+}

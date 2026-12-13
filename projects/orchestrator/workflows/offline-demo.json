@@ -1,0 +1,71 @@
+{
+  "name": "Durable multi-provider workflow orchestration — offline demo",
+  "nodes": [
+    {
+      "id": "4efae35f-c75c-4a0e-92d5-a98615841e60",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "86905950-a258-4908-ad83-977044092859",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"events\": [{\"id\": \"a\", \"kind\": \"reserve\"}, {\"id\": \"a\", \"kind\": \"outcome\", \"status\": \"timeout\"}, {\"id\": \"a\", \"kind\": \"reserve\"}, {\"id\": \"a\", \"kind\": \"reconcile\", \"found\": true}, {\"id\": \"b\", \"kind\": \"reserve\"}, {\"id\": \"b\", \"kind\": \"outcome\", \"status\": \"429\"}, {\"id\": \"b\", \"kind\": \"reserve\"}]}}];"
+      }
+    },
+    {
+      "id": "de12cb7d-2772-475e-a5f5-dca7207b3211",
+      "name": "Dry-run business logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function run(input) {\n const jobs = new Map(); const results=[];\n for (const e of input.events) {\n  const key=String(e.id); const old=jobs.get(key);\n  if(e.kind==='reserve') {\n   if(old && !['retryable'].includes(old)) {results.push({id:key,action:'skip',state:old});continue;}\n   jobs.set(key,'reserved');results.push({id:key,action:'reserve',state:'reserved'});\n  } else if(e.kind==='outcome' && old==='reserved') {\n   const state=e.status==='accepted'?'confirmed':e.status==='timeout'?'uncertain':e.status==='429'?'retryable':'review';\n   jobs.set(key,state);results.push({id:key,action:'record',state});\n  } else if(e.kind==='reconcile' && old==='uncertain') {\n   const state=e.found===true?'confirmed':e.found===false?'retryable':'uncertain';jobs.set(key,state);results.push({id:key,action:'reconcile',state});\n  } else results.push({id:key,action:'reject',state:old??'missing'});\n }\n return {results,states:Object.fromEntries(jobs)};\n}\nreturn [{json: run($input.first().json)}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Dry-run business logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

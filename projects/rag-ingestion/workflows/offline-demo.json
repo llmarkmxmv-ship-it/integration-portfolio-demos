@@ -1,0 +1,71 @@
+{
+  "name": "Document-to-vector ingestion — offline demo",
+  "nodes": [
+    {
+      "id": "57189566-55e7-43f6-b3d7-1767d3c7edab",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4139411c-a8b7-4145-8ff5-b52d7ab24b6a",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"documents\": [{\"id\": \"doc1\", \"revision\": \"1\", \"text\": \"A synthetic API guide. Use a token for authenticated reads.\"}, {\"id\": \"doc1\", \"revision\": \"1\", \"text\": \"Duplicate copy.\"}, {\"id\": \"doc1\", \"revision\": \"2\", \"text\": \"Updated synthetic API guide.\"}]}}];"
+      }
+    },
+    {
+      "id": "ef0cd99f-1b8c-4e43-96ce-7f506e373a6d",
+      "name": "Dry-run business logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function run(input) {\n const chunks=[];const seen=new Set();const size=80;\n for(const doc of input.documents){const key=JSON.stringify([doc.id,doc.revision]);if(seen.has(key))continue;seen.add(key);const text=String(doc.text??'').trim();for(let i=0;i<text.length;i+=size)chunks.push({id:JSON.stringify([doc.id,doc.revision,i]),text:text.slice(i,i+size),dimensions:512});}\n return {chunks,writes:0};\n}\nreturn [{json: run($input.first().json)}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Dry-run business logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

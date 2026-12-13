@@ -1,0 +1,71 @@
+{
+  "name": "AI-assisted CV extraction and routing — offline demo",
+  "nodes": [
+    {
+      "id": "5b49fb9c-4fa3-43a4-b12b-11ec565bb234",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6d563803-5f75-4a1a-90f5-5ee4cb5cfeb3",
+      "name": "Synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"documents\": [{\"id\": \"d1\", \"type\": \"application/pdf\", \"extracted\": {\"firstName\": \"Alex\", \"email\": \"ALEX@example.com\", \"source\": \"applicant\"}}, {\"id\": \"d2\", \"type\": \"image/jpeg\"}, {\"id\": \"d3\", \"type\": \"application/pdf\", \"extracted\": {\"email\": \"referee@example.com\", \"source\": \"referee\"}}]}}];"
+      }
+    },
+    {
+      "id": "74d66ccc-693c-433d-9234-f32e09d6b623",
+      "name": "Dry-run business logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function run(input) {\n const accepted=[],review=[];for(const r of input.documents){\n  if(r.type!=='application/pdf'){review.push({id:r.id,reason:'unsupported format'});continue;}\n  const d=r.extracted??{}; const email=typeof d.email==='string'?d.email.trim().toLowerCase():'';\n  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||d.source!=='applicant'){review.push({id:r.id,reason:'unverified applicant email'});continue;}\n  accepted.push({id:r.id,email,firstName:String(d.firstName??'').trim(),action:'proposed_contact_upsert'});\n }return {accepted,review,writes:0};\n}\nreturn [{json: run($input.first().json)}];"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Dry-run business logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

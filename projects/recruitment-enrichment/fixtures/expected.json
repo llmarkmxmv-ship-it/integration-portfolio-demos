@@ -1,0 +1,18 @@
+{
+  "review": [
+    {
+      "id": "c1",
+      "company": "Example Co",
+      "role": "Engineer",
+      "source": "https://example.com/profile",
+      "status": "awaiting_review"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "c2",
+      "reason": "invalid structured result or unapproved source"
+    }
+  ],
+  "writes": 0
+}

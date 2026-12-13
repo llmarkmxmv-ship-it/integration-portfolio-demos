@@ -1,0 +1,43 @@
+{
+  "results": [
+    {
+      "id": "a",
+      "action": "reserve",
+      "state": "reserved"
+    },
+    {
+      "id": "a",
+      "action": "record",
+      "state": "uncertain"
+    },
+    {
+      "id": "a",
+      "action": "skip",
+      "state": "uncertain"
+    },
+    {
+      "id": "a",
+      "action": "reconcile",
+      "state": "confirmed"
+    },
+    {
+      "id": "b",
+      "action": "reserve",
+      "state": "reserved"
+    },
+    {
+      "id": "b",
+      "action": "record",
+      "state": "retryable"
+    },
+    {
+      "id": "b",
+      "action": "reserve",
+      "state": "reserved"
+    }
+  ],
+  "states": {
+    "a": "confirmed",
+    "b": "reserved"
+  }
+}

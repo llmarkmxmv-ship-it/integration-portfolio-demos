@@ -1,0 +1,42 @@
+{
+  "events": [
+    {
+      "id": "e1",
+      "type": "subscription.updated",
+      "subscription": "s1",
+      "created": 2,
+      "status": "active",
+      "items": [
+        {
+          "amount": 120,
+          "currency": "EUR",
+          "interval": "year"
+        },
+        {
+          "amount": 5,
+          "currency": "EUR",
+          "interval": "month"
+        }
+      ]
+    },
+    {
+      "id": "e1",
+      "type": "subscription.updated",
+      "subscription": "s1",
+      "created": 2
+    },
+    {
+      "id": "e2",
+      "type": "invoice.paid",
+      "amount": 120,
+      "currency": "EUR"
+    },
+    {
+      "id": "e3",
+      "type": "subscription.updated",
+      "subscription": "s1",
+      "created": 1,
+      "status": "canceled"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "records": [
+    {
+      "email": "alex@example.com",
+      "status": "complete",
+      "birthYear": 1988,
+      "segment": "A"
+    }
+  ],
+  "errors": [],
+  "checkpoint": "2026-01-03T00:00:00Z",
+  "checkpointCandidate": "2026-01-03T00:00:00Z"
+}

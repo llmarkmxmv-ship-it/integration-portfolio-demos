@@ -1,0 +1,35 @@
+{
+  "events": [
+    {
+      "id": "a",
+      "kind": "reserve"
+    },
+    {
+      "id": "a",
+      "kind": "outcome",
+      "status": "timeout"
+    },
+    {
+      "id": "a",
+      "kind": "reserve"
+    },
+    {
+      "id": "a",
+      "kind": "reconcile",
+      "found": true
+    },
+    {
+      "id": "b",
+      "kind": "reserve"
+    },
+    {
+      "id": "b",
+      "kind": "outcome",
+      "status": "429"
+    },
+    {
+      "id": "b",
+      "kind": "reserve"
+    }
+  ]
+}

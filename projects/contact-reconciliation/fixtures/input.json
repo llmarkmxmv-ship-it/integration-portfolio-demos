@@ -1,0 +1,31 @@
+{
+  "contacts": [
+    {
+      "id": "p1",
+      "name": "Alex Example",
+      "email": "alex@example.com"
+    },
+    {
+      "id": "p2",
+      "name": "Alex Example",
+      "email": "other@example.com"
+    }
+  ],
+  "rows": [
+    {
+      "id": "r1",
+      "name": "Alex Example",
+      "email": "alex@example.com"
+    },
+    {
+      "id": "r2",
+      "name": "Alex Example",
+      "email": "new@example.com"
+    },
+    {
+      "id": "r3",
+      "name": "Sam Example",
+      "email": "sam@example.com"
+    }
+  ]
+}

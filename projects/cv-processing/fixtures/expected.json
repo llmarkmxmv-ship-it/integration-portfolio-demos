@@ -1,0 +1,21 @@
+{
+  "accepted": [
+    {
+      "id": "d1",
+      "email": "alex@example.com",
+      "firstName": "Alex",
+      "action": "proposed_contact_upsert"
+    }
+  ],
+  "review": [
+    {
+      "id": "d2",
+      "reason": "unsupported format"
+    },
+    {
+      "id": "d3",
+      "reason": "unverified applicant email"
+    }
+  ],
+  "writes": 0
+}
