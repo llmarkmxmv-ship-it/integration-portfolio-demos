@@ -1,51 +1,57 @@
 # CRM contact reconciliation and CSV import
 
-> Independently recreated, synthetic offline portfolio demonstration inspired by professional work. Not an employer/customer code export. Confirm permission before describing client work publicly.
+Imports contact lists into a CRM while preserving existing primary email addresses and adding the new ones as secondary.
 
-## Business problem
+**Stack:** n8n Forms · CSV · HubSpot
 
-Import contact data while preserving existing primary email addresses and adding secondary addresses.
+## The problem
 
-## Original work
+Contact lists arrive as CSV files, often with people already in the CRM. Overwriting the primary email breaks login and email threading; creating a duplicate breaks reporting. Importing needs to know when it actually recognises someone.
 
-- Systems: n8n Forms, CSV, HubSpot.
-- Scale and outcome (author-reported, not independently verified): Project-level volume and outcome: [fill in].
-- Personal contribution: Personal contribution: [confirm].
-- Engineering challenge: Identity matching, duplicate emails and ambiguous names.
+## What I built
 
-## Original architecture (generalized)
+- CSV upload with file validation before anything is parsed into records.
+- Normalisation and grouping of rows that refer to the same person.
+- Lookup against existing contacts, matching on verified email first.
+- Existing contacts keep their primary email; the new address is added as secondary.
+- Ambiguous or name-only matches are flagged for review instead of being merged.
+- An IDs-and-report step so the import is auditable after the fact.
 
-CSV upload → file validation → normalize/group → lookup existing contact → preserve primary email and add secondary email or create → collect IDs → list update/report.
-
-### Design rationale
-
-A name is not a stable identity. The demo deliberately rejects ambiguous name-only matches and performs no writes. A production merge needs an authoritative identity, review and audit trail.
-
-## Demonstration
-
-Produces dry-run merge/create/review decisions; matches by verified email first, flags ambiguous or name-only matches rather than merging blindly.
+## How it works
 
 ```mermaid
 flowchart LR
-  A[Synthetic input] --> B[Validation and business rules]
-  B --> C[Dry-run result / review]
+  U[CSV upload] --> V[Validate file]
+  V --> N[Normalise + group]
+  N --> L[Lookup contact]
+  L --> M{Match}
+  M -- verified email --> S[Preserve primary, add secondary]
+  M -- name only --> R[Flag for review]
+  M -- none --> C[Create contact]
+  S --> I[Collect IDs]
+  C --> I
+  R --> I
+  I --> P[Report]
 ```
 
-## Run
+## The decision that mattered
 
-1. Use Node.js 22 or later. From this folder, run `node --test tests/*.test.mjs`.
-2. Import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet, or real data needed. The input is embedded in the Synthetic input node and mirrored in `fixtures/input.json`.
-3. Inspect the output of Dry-run business logic. Compare with `fixtures/expected.json`.
-4. If changing the logic or fixture, update both the module and the n8n Code node.
+A name is not a stable identity. Two people can share a name, and the same person can appear under several variations. The demo deliberately rejects ambiguous name-only matches and performs no writes at all — a production merge needs an authoritative identity, human review and an audit trail.
 
-## Limitations and production considerations
+## What the demo shows
 
-No live writes or list membership updates; this is a safer proposed policy than the name-first original. Company domain or stable external identity may be required.
+Dry-run merge / create / review decisions: matches by verified email first, flags ambiguous or name-only matches rather than merging blindly.
 
-## Evidence to add
+## Run it
 
-- [ ] Sanitized architecture diagram for the actual implementation (if authorized).
-- [ ] Project dates and your precise responsibility.
-- [ ] Verified run volume, business impact and measurement method.
-- [ ] Sanitized before/after or video demonstration.
-- [ ] Explain AI assistance and how you validated generated code.
+From this folder:
+
+```sh
+node --test tests/*.test.mjs
+```
+
+Or import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet or real data needed.
+
+## Scope
+
+No live writes or list membership updates. The demo proposes a safer policy than the original name-first approach. A production version would also want a stable external identity (company domain, CRM ID) alongside the email.

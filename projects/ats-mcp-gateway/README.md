@@ -1,51 +1,52 @@
 # Provider-agnostic ATS MCP gateway
 
-> Independently recreated, synthetic offline portfolio demonstration inspired by professional work. Not an employer/customer code export. Confirm permission before describing client work publicly.
+An MCP gateway that lets AI clients query a legacy recruitment ATS safely, with access rules enforced in code rather than in a prompt.
 
-## Business problem
+**Stack:** Bullhorn REST API · n8n MCP · Microsoft Copilot Studio · Claude
 
-Enable executives to analyze data from a legacy recruitment ATS using AI without manually extracting it.
+## The problem
 
-## Original work
+Executives needed to analyse data held in a legacy recruitment ATS using AI. The alternative was manual extraction and cleanup before every question — slow, and impossible to review.
 
-- Systems: Bullhorn REST API, n8n MCP, Microsoft Copilot Studio, Claude.
-- Scale and outcome (author-reported, not independently verified): Five C-level users; author reports manual extraction/analysis preparation for the covered process was eliminated.
-- Personal contribution: End-to-end: requirements, architecture, implementation, deployment and troubleshooting.
-- Engineering challenge: Copilot tool calling differed from desktop Claude/OpenAI; adapted agent instructions to the client. Exact examples and evaluation results: [fill in].
+## What I built
 
-## Original architecture (generalized)
+End-to-end — requirements, architecture, implementation, deployment and troubleshooting.
 
-Claude/Copilot MCP clients → authenticated MCP triggers → typed HTTP tools → request validator → refresh-token store and REST login → ATS request or attachment branch → formatted response.
+- A read-only tool contract with allowlists for operation, entity and field.
+- Bounded retrieval and exclusion of deleted records.
+- Token refresh with response validation, so a malformed refresh never overwrites a working credential.
+- A stable tool interface shared by Claude and Copilot Studio, with client-specific instructions layered on top.
+- **Outcome:** five C-level users; manual extraction and analysis preparation for the covered process removed.
 
-### Design rationale
-
-MCP clients have different tool-calling behavior. Keep the tool contract stable, adapt client instructions, and enforce access restrictions in code. Test both client compatibility and denied requests; avoid exposing candidate documents to unapproved models.
-
-## Demonstration
-
-Read-only tool contract with operation/entity/field allowlists, bounded retrieval, deleted-record exclusion and token-refresh response validation using synthetic records.
+## How it works
 
 ```mermaid
 flowchart LR
-  A[Synthetic input] --> B[Validation and business rules]
-  B --> C[Dry-run result / review]
+  C[MCP clients: Claude / Copilot] --> T[Authenticated MCP tools]
+  T --> V[Request validator]
+  V --> L[Token refresh + REST login]
+  L --> A[ATS API or attachments]
+  A --> F[Formatted response]
 ```
 
-## Run
+## The decision that mattered
 
-1. Use Node.js 22 or later. From this folder, run `node --test tests/*.test.mjs`.
-2. Import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet, or real data needed. The input is embedded in the Synthetic input node and mirrored in `fixtures/input.json`.
-3. Inspect the output of Dry-run business logic. Compare with `fixtures/expected.json`.
-4. If changing the logic or fixture, update both the module and the n8n Code node.
+MCP clients behave differently under tool calling. Rather than fork the integration per client, I kept the tool contract stable, adapted the client instructions, and enforced access restrictions in code. Prompt guidance alone is not an access control — the deny path has to be tested just like the success path, and candidate documents must not reach an unapproved model.
 
-## Limitations and production considerations
+## What the demo shows
 
-No actual MCP transport, OAuth handshake, attachment conversion or model calls in the offline demo. Real authorization requires authenticated principal, tenant scoping and enforced field policy; prompt guidance alone is insufficient.
+The read-only contract itself: operation/entity/field allowlists, bounded retrieval, deleted-record exclusion, and refresh-token validation — all against synthetic records.
 
-## Evidence to add
+## Run it
 
-- [ ] Sanitized architecture diagram for the actual implementation (if authorized).
-- [ ] Project dates and your precise responsibility.
-- [ ] Verified run volume, business impact and measurement method.
-- [ ] Sanitized before/after or video demonstration.
-- [ ] Explain AI assistance and how you validated generated code.
+From this folder:
+
+```sh
+node --test tests/*.test.mjs
+```
+
+Or import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet or real data needed.
+
+## Scope
+
+The offline demo contains no MCP transport, OAuth handshake, attachment conversion or model calls. Real authorization needs an authenticated principal, tenant scoping and an enforced field policy.

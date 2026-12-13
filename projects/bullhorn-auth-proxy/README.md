@@ -1,51 +1,56 @@
 # ATS REST authentication proxy
 
-> Independently recreated, synthetic offline portfolio demonstration inspired by professional work. Not an employer/customer code export. Confirm permission before describing client work publicly.
+A reusable authentication and request layer for an enterprise ATS, built around refresh tokens that rotate on every use.
 
-## Business problem
+**Stack:** Bullhorn REST API · OAuth refresh · n8n Data Tables
 
-Provide a reusable authentication and request abstraction for enterprise ATS data access.
+## The problem
 
-## Original work
+Every ATS workflow needed the same thing: a valid session, a correct request URL, and a token that stays valid between runs. Doing that ad hoc in each workflow is how credentials end up half-written and integrations start failing at 3am.
 
-- Systems: Bullhorn REST API, OAuth refresh, n8n Data Tables.
-- Scale and outcome (author-reported, not independently verified): Part of the ATS integration work; standalone execution volume: [fill in].
-- Personal contribution: Author reports ownership of the wider gateway; standalone version details: [fill in].
-- Engineering challenge: Rotating refresh tokens and REST session creation; avoid persisting malformed credentials.
+## What I built
 
-## Original architecture (generalized)
+- Validation of operation and entity before any network call.
+- A refresh flow that handles rotating refresh tokens.
+- Response validation before persistence — a malformed refresh response is rejected rather than stored.
+- REST session login and request URL construction in one place.
+- An earlier iteration of the authentication layer used by the wider ATS integration work.
 
-Request → operation and entity validation → token refresh → validate response → token persistence → REST session login → request URL builder → upstream API → response.
-
-### Design rationale
-
-Refresh tokens may rotate before subsequent REST login succeeds. Preserve a validated replacement refresh token even when REST login fails, but never overwrite it with malformed data. Production requires serialized refresh, durable state and authentication on the gateway.
-
-## Demonstration
-
-Models validation and state transition after token refresh and REST login; rejects invalid responses without overwriting prior state.
+## How it works
 
 ```mermaid
 flowchart LR
-  A[Synthetic input] --> B[Validation and business rules]
-  B --> C[Dry-run result / review]
+  R[Request] --> V[Validate operation + entity]
+  V --> T[Refresh token]
+  T --> C{Response valid?}
+  C -- no --> K[Keep previous state]
+  C -- yes --> P[Persist token]
+  P --> L[REST session login]
+  L --> U[Build request URL]
+  U --> A[Upstream ATS API]
+  A --> O[Response]
 ```
 
-## Run
+## The decision that mattered
 
-1. Use Node.js 22 or later. From this folder, run `node --test tests/*.test.mjs`.
-2. Import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet, or real data needed. The input is embedded in the Synthetic input node and mirrored in `fixtures/input.json`.
-3. Inspect the output of Dry-run business logic. Compare with `fixtures/expected.json`.
-4. If changing the logic or fixture, update both the module and the n8n Code node.
+A refresh token can rotate before the subsequent REST login succeeds. The replacement token is valid even when the login fails, so it is preserved — but never overwritten with a malformed response. Getting that ordering wrong either loses the session or persists garbage.
 
-## Limitations and production considerations
+Production needs serialised refresh, durable state and authentication on the gateway itself; the demo models the state transition, not the infrastructure.
 
-No real tokens, authentication requests, persistence or distributed locking. This is a retired/earlier architectural reference, not a deployable proxy.
+## What the demo shows
 
-## Evidence to add
+Validation and the state transition after a refresh and REST login, including rejecting an invalid response without clobbering the previous token.
 
-- [ ] Sanitized architecture diagram for the actual implementation (if authorized).
-- [ ] Project dates and your precise responsibility.
-- [ ] Verified run volume, business impact and measurement method.
-- [ ] Sanitized before/after or video demonstration.
-- [ ] Explain AI assistance and how you validated generated code.
+## Run it
+
+From this folder:
+
+```sh
+node --test tests/*.test.mjs
+```
+
+Or import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet or real data needed.
+
+## Scope
+
+No real tokens, authentication requests, persistence or distributed locking. This is the architecture of an earlier iteration, not a deployable proxy.

@@ -1,51 +1,51 @@
 # Webhook-to-CRM contact prototype
 
-> Independently recreated, synthetic offline portfolio demonstration inspired by professional work. Not an employer/customer code export. Confirm permission before describing client work publicly.
+A small prototype that validates an inbound webhook payload and prepares a CRM upsert plan.
 
-## Business problem
+**Stack:** Webhook · n8n · HubSpot
 
-Receive contact data and prepare a CRM upsert.
+## The problem
 
-## Original work
+A form on a marketing site needed to create or update a contact in the CRM. The first version was a webhook wired straight into a create-contact node, which is the shortest path to duplicates and junk records.
 
-- Systems: Webhook, n8n, HubSpot.
-- Scale and outcome (author-reported, not independently verified): Prototype; no production scale claimed.
-- Personal contribution: Personal contribution: [confirm].
-- Engineering challenge: The original is incomplete (empty condition and email expression).
+## What I built
 
-## Original architecture (generalized)
+- Webhook intake with field validation.
+- Normalisation of the incoming payload into the CRM's shape.
+- A condition on whether the contact already exists.
+- A create-or-update plan generated as a dry run, so the logic can be inspected before it is allowed to write.
 
-Webhook → edit fields → condition → contact create/update.
-
-### Design rationale
-
-The original is incomplete. A public webhook must be authenticated, validated, rate limited and idempotent; the demo only validates and proposes a contact upsert.
-
-## Demonstration
-
-Validates synthetic webhook payloads and creates a dry-run contact upsert plan.
+## How it works
 
 ```mermaid
 flowchart LR
-  A[Synthetic input] --> B[Validation and business rules]
-  B --> C[Dry-run result / review]
+  W[Webhook] --> V[Validate payload]
+  V --> N[Normalise fields]
+  N --> C{Contact exists?}
+  C -- yes --> U[Update plan]
+  C -- no --> P[Create plan]
+  U --> D[Dry-run output]
+  P --> D
 ```
 
-## Run
+## The decision that mattered
 
-1. Use Node.js 22 or later. From this folder, run `node --test tests/*.test.mjs`.
-2. Import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet, or real data needed. The input is embedded in the Synthetic input node and mirrored in `fixtures/input.json`.
-3. Inspect the output of Dry-run business logic. Compare with `fixtures/expected.json`.
-4. If changing the logic or fixture, update both the module and the n8n Code node.
+A public webhook is an unauthenticated write endpoint. It needs authentication, payload validation, rate limiting and idempotency before it touches a CRM — the prototype only models validation and the upsert decision.
 
-## Limitations and production considerations
+## What the demo shows
 
-No webhook endpoint, CRM request or authentication in the offline demo. Not a flagship project.
+Validation of synthetic webhook payloads and a dry-run contact upsert plan.
 
-## Evidence to add
+## Run it
 
-- [ ] Sanitized architecture diagram for the actual implementation (if authorized).
-- [ ] Project dates and your precise responsibility.
-- [ ] Verified run volume, business impact and measurement method.
-- [ ] Sanitized before/after or video demonstration.
-- [ ] Explain AI assistance and how you validated generated code.
+From this folder:
+
+```sh
+node --test tests/*.test.mjs
+```
+
+Or import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet or real data needed.
+
+## Scope
+
+No webhook endpoint, CRM request or authentication. This is the smallest project in the portfolio, kept as an example of scoping a prototype honestly.

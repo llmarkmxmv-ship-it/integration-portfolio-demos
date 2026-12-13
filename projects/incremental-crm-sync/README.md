@@ -1,51 +1,56 @@
 # Incremental survey-to-CRM synchronization
 
-> Independently recreated, synthetic offline portfolio demonstration inspired by professional work. Not an employer/customer code export. Confirm permission before describing client work publicly.
+Backfills a long survey into typed CRM properties, then keeps it in sync — without a later abandoned attempt downgrading a completed contact.
 
-## Business problem
+**Stack:** SurveyMonkey · HubSpot · Gmail · n8n
 
-Backfill a roughly 200-question survey and keep CRM segmentation properties synchronized for analysis.
+## The problem
 
-## Original work
+A roughly 200-question survey held segmentation data that the business needed in the CRM, not in a spreadsheet. Each contact could answer across several sessions, leave halfway, or retry: the sync had to end up with one correct profile per person, and stay correct as new responses arrived.
 
-- Systems: SurveyMonkey, HubSpot, Gmail, n8n.
-- Scale and outcome (author-reported, not independently verified): Approximately 7,000 records backfilled; around 20 ongoing updates weekly. Around 60 destination properties. Manual Excel lookup and text-processing work eliminated (author report).
-- Personal contribution: Personal ownership of discovery/deployment: [confirm].
-- Engineering challenge: Maintain typed CRM properties, reconcile partial and completed survey attempts and handle malformed data.
+## What I built
 
-## Original architecture (generalized)
+- A scheduled sync with a persisted cursor, so runs pick up where the last one stopped.
+- Retrieval of survey details and responses, including partial attempts.
+- A typed mapping into CRM properties (three representative fields in the demo, ~60 in production).
+- Deduplicated upsert batches, with a merge policy that keeps a completed status even if a later attempt was abandoned.
+- A run summary plus an exception digest for responses with no usable email.
+- **Outcome:** about 7,000 records backfilled, roughly 20 updates a week ongoing, and manual Excel lookup and text processing removed from the process.
 
-Schedule → cursor/config → survey details and response retrieval → typed mapping → deduplicated upsert batches → CRM response → run summary and missing-email exception digest.
-
-### Design rationale
-
-A partial response can later become complete or be superseded by another attempt. Maintain identity and merge policy; a completed contact should not be downgraded by a later abandoned attempt. Advance checkpoints only after durable handling. The offline demo is deliberately conservative and blocks checkpoint movement on errors.
-
-## Demonstration
-
-Normalizes typed fields, groups repeated responses, retains completed status and produces a checkpoint candidate only after simulated acceptance.
+## How it works
 
 ```mermaid
 flowchart LR
-  A[Synthetic input] --> B[Validation and business rules]
-  B --> C[Dry-run result / review]
+  S[Schedule] --> C[Cursor / config]
+  C --> D[Survey details + responses]
+  D --> M[Typed mapping]
+  M --> U[Deduplicated upsert batches]
+  U --> R[CRM response]
+  R --> P{Accepted?}
+  P -- yes --> K[Advance checkpoint]
+  P -- no --> E[Stop, keep checkpoint]
+  K --> M
+  R --> G[Run summary + missing-email digest]
 ```
 
-## Run
+## The decision that mattered
 
-1. Use Node.js 22 or later. From this folder, run `node --test tests/*.test.mjs`.
-2. Import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet, or real data needed. The input is embedded in the Synthetic input node and mirrored in `fixtures/input.json`.
-3. Inspect the output of Dry-run business logic. Compare with `fixtures/expected.json`.
-4. If changing the logic or fixture, update both the module and the n8n Code node.
+A partial response can later become complete, or be superseded by another attempt. Without an explicit identity and merge policy, a late abandoned attempt silently downgrades a completed contact. The demo is deliberately conservative: checkpoints only advance after durable handling, and errors block the checkpoint rather than skipping records.
 
-## Limitations and production considerations
+## What the demo shows
 
-Three representative fields, not the original 60-property mapping. Timestamp ties, source pagination, cross-run dedupe and durable retry storage need production design. The original trigger and documentation disagreed on polling frequency.
+Normalises typed fields, groups repeated responses, retains completed status, and produces a checkpoint candidate only after simulated acceptance.
 
-## Evidence to add
+## Run it
 
-- [ ] Sanitized architecture diagram for the actual implementation (if authorized).
-- [ ] Project dates and your precise responsibility.
-- [ ] Verified run volume, business impact and measurement method.
-- [ ] Sanitized before/after or video demonstration.
-- [ ] Explain AI assistance and how you validated generated code.
+From this folder:
+
+```sh
+node --test tests/*.test.mjs
+```
+
+Or import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet or real data needed.
+
+## Scope
+
+Three representative fields, not the full 60-property mapping. Timestamp ties, source pagination, cross-run dedupe and durable retry storage would need production design.

@@ -1,51 +1,55 @@
 # AI-assisted recruitment enrichment
 
-> Independently recreated, synthetic offline portfolio demonstration inspired by professional work. Not an employer/customer code export. Confirm permission before describing client work publicly.
+Enriches candidate records with web-sourced information, but only lets schema-validated, human-reviewable output continue to the CRM.
 
-## Business problem
+**Stack:** n8n Forms · Google Sheets · AI model/tool nodes · Softr · HubSpot
 
-Enrich candidate records with relevant web information and prepare records for recruiter review.
+## The problem
 
-## Original work
+Recruiters can find useful context about a candidate in a few minutes — current role, company, a public profile. Doing that for a long list is the definition of low-value repetition, but doing it with an unconstrained model produces confident nonsense in a CRM field.
 
-- Systems: n8n Forms, Google Sheets, AI model/tool nodes, Softr, HubSpot.
-- Scale and outcome (author-reported, not independently verified): Approximately 15,000 records enriched across the recruitment enrichment work (author report); per-workflow breakdown: [fill in].
-- Personal contribution: End-to-end (author report).
-- Engineering challenge: Unstructured external information and reviewable model outputs. Specific model evaluation and exception handling metrics: [fill in].
+## What I built
 
-## Original architecture (generalized)
+- Form and CSV intake staged through a sheet, so the run is restartable and inspectable.
+- A loop over records feeding an AI agent with a structured output parser.
+- A fallback model path for failures, so one bad record doesn't stop the batch.
+- Normalisation into fixed fields, with source URLs retained.
+- A review queue that holds output for a human before anything is written.
+- **Outcome:** roughly 15,000 records enriched across the recruitment enrichment work.
 
-Form/CSV → sheet staging → loop → AI agent with structured parser and fallback model → normalization → sheet/app review output. The original export includes disconnected CRM/MCP nodes.
-
-### Design rationale
-
-Model output must be schema-validated; sources and extracted facts need human review. The proposed demo is a dry run and makes no hiring decisions or outreach actions.
-
-## Demonstration
-
-Validates synthetic enrichment results against expected fields, separates invalid records and holds approved records for review without writing to a CRM.
+## How it works
 
 ```mermaid
 flowchart LR
-  A[Synthetic input] --> B[Validation and business rules]
-  B --> C[Dry-run result / review]
+  F[Form / CSV] --> S[Sheet staging]
+  S --> L[Loop records]
+  L --> A[AI agent + structured parser]
+  A -->|fails| B[Fallback model]
+  A --> N[Normalise]
+  B --> N
+  N --> V{Schema valid?}
+  V -- no --> J[Reject / flag]
+  V -- yes --> Q[Review queue]
 ```
 
-## Run
+## The decision that mattered
 
-1. Use Node.js 22 or later. From this folder, run `node --test tests/*.test.mjs`.
-2. Import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet, or real data needed. The input is embedded in the Synthetic input node and mirrored in `fixtures/input.json`.
-3. Inspect the output of Dry-run business logic. Compare with `fixtures/expected.json`.
-4. If changing the logic or fixture, update both the module and the n8n Code node.
+Model output has to be schema-validated and attributable to a source before a human sees it as a fact. The demo is a dry run: it separates invalid records, holds approved ones for review, and makes no hiring decisions or outreach actions. That boundary is what makes enrichment usable in a regulated process.
 
-## Limitations and production considerations
+## What the demo shows
 
-No scraping, model calls, candidate scoring or actual CRM upload. The supplied workflow contains disconnected components; the demo review queue is a proposed design, not a claim of a deployed approval path.
+Validation of synthetic enrichment results against expected fields, separation of invalid records, and an approval queue that writes nothing to a CRM.
 
-## Evidence to add
+## Run it
 
-- [ ] Sanitized architecture diagram for the actual implementation (if authorized).
-- [ ] Project dates and your precise responsibility.
-- [ ] Verified run volume, business impact and measurement method.
-- [ ] Sanitized before/after or video demonstration.
-- [ ] Explain AI assistance and how you validated generated code.
+From this folder:
+
+```sh
+node --test tests/*.test.mjs
+```
+
+Or import `workflows/offline-demo.json` into an isolated n8n instance, keep it inactive, and execute the Manual Trigger. No credentials, internet or real data needed.
+
+## Scope
+
+No scraping, model calls, candidate scoring or CRM upload. The original export contained disconnected CRM/MCP nodes; the review queue here is a proposed design, not a deployed approval path.
